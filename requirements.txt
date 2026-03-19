@@ -1,0 +1,17 @@
+Django==5.0.1
+channels==4.0.0
+channels-redis==4.2.0
+daphne==4.1.0
+redis==5.0.1
+selenium==4.16.0
+webdriver-manager==4.0.1
+pandas==2.1.4
+requests==2.31.0
+PyPDF2==3.0.1
+dnspython==2.4.2
+openpyxl==3.1.2
+pdfplumber==0.11.0
+pdf2image==1.16.3
+pytesseract==0.3.10
+pillow==10.2.0
+celery==5.3.6

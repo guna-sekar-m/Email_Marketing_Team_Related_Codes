@@ -1,0 +1,83 @@
+======================================================================
+GOOGLE SCHOLAR SCRAPER - DOCKER HOSTING GUIDE
+======================================================================
+
+This guide explains how to host this project using Docker Desktop and VS Code.
+
+PREREQUISITES:
+1. VS Code installed.
+2. Docker Desktop installed and running on Windows.
+3. Antigravity AI (Antigravity) - I have already generated the Dockerfile 
+   and docker-compose.yml for you in the project root.
+
+----------------------------------------------------------------------
+STEP 1: PRE-LOGIN (CRITICAL - REQUIRED FOR DOCKER)
+----------------------------------------------------------------------
+⚠️  IMPORTANT: You MUST perform this step before running in Docker!
+
+Because Google requires a manual login and Docker containers are "headless" 
+(no visible window), you MUST perform the login once on your local machine:
+
+1. Run the project locally first: `daphne -b 0.0.0.0 -p 8080 config.asgi:application`
+2. Start a scrape and log in to Google when the window appears.
+3. This creates a `scholar_cookies.pkl` file in your project folder.
+4. Docker will automatically detect and use this file to bypass the login screen.
+
+Without this file, the scraper will fail in Docker!
+
+----------------------------------------------------------------------
+STEP 2: OPEN IN VS CODE
+----------------------------------------------------------------------
+1. Open your project folder in VS Code.
+2. Install the "Docker" extension from the VS Code Marketplace.
+
+----------------------------------------------------------------------
+STEP 3: BUILD AND RUN WITH DOCKER DESKTOP
+----------------------------------------------------------------------
+1. Open a terminal in VS Code (Ctrl+`).
+2. Run the following command:
+   
+   docker-compose up --build
+
+3. Docker will download the necessary Linux environment, install Chrome, 
+   and set up your Python dependencies.
+4. Once finished, you will see a message: "Listening on TCP address 0.0.0.0:8080".
+
+----------------------------------------------------------------------
+STEP 4: ACCESS THE APPLICATION
+----------------------------------------------------------------------
+1. Open your browser and go to: http://localhost:8080
+2. The scraper will now run inside Docker. Since you already have 
+   `scholar_cookies.pkl`, it will start scraping immediately without 
+   needing a manual login window.
+
+----------------------------------------------------------------------
+STEP 5: FREE HOSTING PLATFORMS (CLOUD)
+----------------------------------------------------------------------
+If you want to host this on the internet for free, use these platforms:
+
+A. RENDER (Free Tier)
+   1. Create a GitHub repository and push your project there.
+   2. Connect your GitHub to Render.com.
+   3. Choose "Web Service" -> "Docker".
+   4. Note: Render's free tier is limited; it might struggle with Chrome memory.
+
+B. RAILWAY.APP
+   1. Railway detects the `Dockerfile` automatically.
+   2. It offers a trial credit that can run the scraper for several weeks.
+
+C. FLY.IO
+   1. Excellent for Docker-based Django apps.
+   2. They offer a "Hobby" tier that is practically free for low-usage apps.
+
+----------------------------------------------------------------------
+HOW ANTIGRAVITY (AI) CAN HELP:
+----------------------------------------------------------------------
+If you run into "Out of Memory" errors or need to add a Database like 
+PostgreSQL for the cloud, just ask me:
+"Antigravity, please update my docker-compose to use PostgreSQL" or 
+"Antigravity, optimize my Dockerfile for production."
+
+======================================================================
+Happy Scraping!
+======================================================================

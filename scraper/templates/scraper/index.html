@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Scholar Email Scraper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .log-container {
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .log-line {
+            padding: 0.25rem 0.5rem;
+            border-left: 3px solid transparent;
+            transition: background-color 0.2s;
+        }
+
+        .log-line.info {
+            border-left-color: #3b82f6;
+        }
+
+        .log-line.success {
+            border-left-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .log-line.error {
+            border-left-color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.05);
+        }
+
+        .log-line.warning {
+            border-left-color: #f59e0b;
+            background-color: rgba(245, 158, 11, 0.05);
+        }
+
+        .pulse-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .loader {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .stat-card {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <div class="gradient-bg text-white py-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <path d="M0 0 L100 0 L100 100 Z" fill="white"></path>
+            </svg>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-md floating">
+                        <i class="fas fa-graduation-cap text-4xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold tracking-tight">Scholar Scraper Pro</h1>
+                        <p class="text-sm font-medium opacity-80 uppercase tracking-widest">Premium Email Extraction</p>
+                    </div>
+                </div>
+                <div class="hidden md:block text-right">
+                    <div class="text-sm font-semibold">ART Developers</div>
+                    <div class="flex items-center justify-end space-x-2 mt-1">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <span class="text-xs font-medium opacity-80">v2.0 Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+
+        <!-- Configuration Form -->
+        <div class="glass-effect rounded-[2rem] shadow-2xl p-8 mb-10 border border-white/40 slide-in">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-sliders-h text-purple-600"></i>
+                    </div>
+                    Search Engine Configuration
+                </h2>
+                <div
+                    class="bg-gray-100 px-4 py-2 rounded-full text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    Target: Google Scholar
+                </div>
+            </div>
+
+            <form id="scraperForm" class="space-y-8">
+                <!-- Topic -->
+                <div class="group">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+                        Research Topic / Keyword
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i
+                                class="fas fa-search text-gray-400 group-focus-within:text-purple-500 transition-colors"></i>
+                        </div>
+                        <input type="text" id="topic" name="topic" required
+                            placeholder="e.g., Deep Learning Architecture, Neuroplasticity..."
+                            class="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-purple-500 transition-all outline-none text-gray-700 font-medium shadow-sm">
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Citation Range -->
+                    <div class="space-y-4">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">
+                            Citation Influence Range
+                        </label>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex-1 relative">
+                                <input type="number" id="min_citations" name="min_citations" value="0" min="0"
+                                    class="w-full px-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-purple-500 transition-all outline-none text-gray-700 font-medium shadow-sm"
+                                    placeholder="Min">
+                            </div>
+                            <div class="text-gray-400"><i class="fas fa-arrow-right"></i></div>
+                            <div class="flex-1 relative">
+                                <input type="number" id="max_citations" name="max_citations" value="20000" min="0"
+                                    class="w-full px-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-purple-500 transition-all outline-none text-gray-700 font-medium shadow-sm"
+                                    placeholder="Max">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Max Profiles -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+                                Max Profiles
+                            </label>
+                            <input type="number" id="max_profiles" name="max_profiles" value="10" min="1" max="10000"
+                                class="w-full px-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-purple-500 transition-all outline-none text-gray-700 font-medium shadow-sm">
+                        </div>
+
+                        <!-- Max Articles -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+                                Articles/Profile
+                            </label>
+                            <input type="number" id="max_articles" name="max_articles" value="4" min="1" max="10"
+                                class="w-full px-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-purple-500 transition-all outline-none text-gray-700 font-medium shadow-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4 flex flex-col md:flex-row gap-4">
+                    <button type="submit" id="startButton"
+                        class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-5 px-8 rounded-2xl font-bold text-xl hover:from-purple-700 hover:to-indigo-700 transform hover:scale-[1.01] transition-all shadow-[0_10px_30px_rgba(102,126,234,0.4)] flex items-center justify-center space-x-3 group">
+                        <i class="fas fa-rocket group-hover:animate-bounce"></i>
+                        <span>Initialize Scraping</span>
+                    </button>
+
+                    <button type="button" id="stopButton" onclick="stopScraping()" disabled
+                        class="hidden md:flex btn-stop text-white py-5 px-10 rounded-2xl font-bold text-xl opacity-50 cursor-not-allowed items-center justify-center space-x-3">
+                        <i class="fas fa-stop-circle"></i>
+                        <span>Stop</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Status Section (Hidden initially) -->
+        <div id="statusSection" class="hidden space-y-8">
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <!-- Status -->
+                <div class="stat-card bg-white rounded-3xl shadow-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-sync-alt text-purple-600 text-xl animate-spin-slow"></i>
+                        </div>
+                        <span id="statusBadge"
+                            class="px-3 py-1 bg-purple-100 text-purple-700 text-[10px] font-bold uppercase tracking-widest rounded-full">Active</span>
+                    </div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Engine Status</p>
+                    <p id="statusText" class="text-xl font-black text-gray-800 mt-1">Ready</p>
+                </div>
+
+                <!-- Target Count -->
+                <div class="stat-card bg-white rounded-3xl shadow-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-users text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Profiles Found</p>
+                    <p id="profilesCount" class="text-3xl font-black text-gray-800 mt-1">0</p>
+                </div>
+
+                <!-- Processed Count -->
+                <div
+                    class="stat-card bg-white rounded-3xl shadow-xl p-6 border border-gray-100 border-l-4 border-l-orange-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-orange-100 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-user-check text-orange-600 text-xl"></i>
+                        </div>
+                        <div class="text-[10px] font-bold text-orange-600">LIVE</div>
+                    </div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Processed</p>
+                    <p id="completedProfilesCount" class="text-3xl font-black text-gray-800 mt-1">0</p>
+                </div>
+
+                <!-- Email Count -->
+                <div class="stat-card bg-white rounded-3xl shadow-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-envelope-open-text text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Emails Saved</p>
+                    <p id="emailsCount" class="text-3xl font-black text-gray-800 mt-1">0</p>
+                </div>
+
+                <!-- Progress Circle Style -->
+                <div class="stat-card bg-white rounded-3xl shadow-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-tasks text-indigo-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Completion</p>
+                    <div class="flex items-baseline space-x-1">
+                        <p id="progressText" class="text-3xl font-black text-gray-800 mt-1">0%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Logs -->
+            <div class="glass-effect rounded-[2.5rem] shadow-2xl p-8 border border-white/60">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-black text-gray-800 flex items-center">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-3 animate-pulse"></div>
+                        Scraping Telemetry
+                    </h3>
+                    <div class="flex space-x-2">
+                        <button onclick="clearLogs()"
+                            class="p-2 w-10 h-10 bg-gray-100 text-gray-500 hover:bg-gray-200 rounded-xl transition-all flex items-center justify-center">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="logContainer"
+                    class="log-container bg-[#0b0e14] text-green-400 rounded-3xl p-6 h-[450px] overflow-y-auto shadow-inner border border-gray-800 custom-scrollbar">
+                    <div class="text-gray-600 italic">Initializing telemetry stream...</div>
+                </div>
+            </div>
+
+            <!-- Download Button -->
+            <div id="downloadSection"
+                class="hidden glass-effect rounded-[3rem] shadow-2xl p-10 text-center border-4 border-dashed border-green-200 slide-in">
+                <div class="mb-6 relative inline-block">
+                    <div class="absolute inset-0 bg-green-200 rounded-full blur-2xl opacity-50 animate-pulse"></div>
+                    <div
+                        class="relative bg-green-500 w-24 h-24 rounded-full flex items-center justify-center mx-auto shadow-xl">
+                        <i class="fas fa-check text-white text-4xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-3xl font-black text-gray-800 mb-2">Extraction Success!</h3>
+                <p class="text-gray-500 font-medium mb-8 max-w-md mx-auto">All targeting parameters met. High-accuracy
+                    scholar email data is ready for retrieval.</p>
+
+                <button id="downloadButton" onclick="downloadResults()"
+                    class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white py-4 px-12 rounded-2xl font-bold text-xl hover:from-emerald-600 hover:to-teal-700 transform hover:scale-105 transition-all shadow-[0_15px_35px_rgba(16,185,129,0.3)] inline-flex items-center space-x-3">
+                    <i class="fas fa-file-excel"></i>
+                    <span>Download Master Spreadsheet</span>
+                </button>
+            </div>
+
+            <!-- Mobile Stop Button -->
+            <div class="md:hidden pt-4">
+                <button type="button" onclick="stopScraping()"
+                    class="w-full btn-stop text-white py-4 rounded-xl font-bold flex items-center justify-center space-x-2">
+                    <i class="fas fa-stop-circle"></i>
+                    <span>Stop Scraping</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-gray-400 py-10 mt-16 border-t border-gray-100">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gray-100 p-2 rounded-lg">
+                        <i class="fas fa-shield-alt text-gray-400"></i>
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Secure Processing</span>
+                </div>
+                <p class="text-xs font-medium">&copy; 2026 Scholar Scraper Django v2.0. Optimized for reliability.</p>
+                <div class="flex space-x-4">
+                    <i class="fab fa-python text-lg opacity-40"></i>
+                    <i class="fab fa-chrome text-lg opacity-40"></i>
+                    <i class="fab fa-google text-lg opacity-40"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentTaskId = null;
+        let ws = null;
+        let isScraping = false;
+
+        // Form submission
+        document.getElementById('scraperForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = {
+                topic: document.getElementById('topic').value,
+                min_citations: parseInt(document.getElementById('min_citations').value),
+                max_citations: parseInt(document.getElementById('max_citations').value),
+                max_profiles: parseInt(document.getElementById('max_profiles').value),
+                max_articles: parseInt(document.getElementById('max_articles').value)
+            };
+
+            // Validate citation range
+            if (formData.min_citations > formData.max_citations) {
+                alert('Minimum citations cannot be greater than maximum citations!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/start/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentTaskId = data.task_id;
+                    isScraping = true;
+
+                    // Show status section
+                    document.getElementById('statusSection').classList.remove('hidden');
+                    document.getElementById('statusSection').scrollIntoView({ behavior: 'smooth' });
+
+                    // Update UI state
+                    document.getElementById('startButton').disabled = true;
+                    document.getElementById('startButton').innerHTML = '<i class="fas fa-sync-alt fa-spin mr-2"></i>Scraping Engine Running...';
+
+                    document.getElementById('stopButton').classList.remove('hidden');
+                    document.getElementById('stopButton').disabled = false;
+                    document.getElementById('stopButton').classList.remove('opacity-50', 'cursor-not-allowed');
+
+                    // Reset stats
+                    document.getElementById('profilesCount').textContent = '0';
+                    document.getElementById('completedProfilesCount').textContent = '0';
+                    document.getElementById('emailsCount').textContent = '0';
+                    document.getElementById('progressText').textContent = '0%';
+                    document.getElementById('statusText').textContent = 'Running';
+                    document.getElementById('downloadSection').classList.add('hidden');
+
+                    // Connect WebSocket
+                    connectWebSocket(data.task_id);
+
+                    // Start polling for status
+                    pollTaskStatus(data.task_id);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error starting scraper: ' + error.message);
+            }
+        });
+
+        // WebSocket connection
+        function connectWebSocket(taskId) {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/scraper/${taskId}/`;
+
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = function () {
+                console.log('WebSocket connected');
+                addLog('📡 Established secure telemetry uplink', 'success');
+            };
+
+            ws.onmessage = function (event) {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'log') {
+                    addLog(data.message, data.log_type);
+                } else if (data.type === 'stats') {
+                    // Update UI stats from WebSocket
+                    updateUIStats(data);
+                }
+            };
+
+            ws.onerror = function (error) {
+                console.error('WebSocket error:', error);
+                addLog('⚠️  Telemetry uplink interference detected', 'error');
+            };
+
+            ws.onclose = function () {
+                console.log('WebSocket closed');
+                addLog('🔌 Uplink disconnected', 'warning');
+            };
+        }
+
+        function updateUIStats(data) {
+            if (data.total_profiles !== undefined) {
+                document.getElementById('profilesCount').textContent = data.total_profiles;
+            }
+            if (data.emails_extracted !== undefined) {
+                document.getElementById('emailsCount').textContent = data.emails_extracted;
+            }
+            if (data.completed_profiles !== undefined) {
+                document.getElementById('completedProfilesCount').textContent = data.completed_profiles;
+            }
+            if (data.progress !== undefined) {
+                document.getElementById('progressText').textContent = data.progress + '%';
+            }
+        }
+
+        // Add log to container
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+
+            // Clear initial message
+            if (logContainer.querySelector('.italic')) {
+                logContainer.innerHTML = '';
+            }
+
+            const logLine = document.createElement('div');
+            logLine.className = `log-line ${type} slide-in py-1 border-b border-gray-800/50`;
+
+            const timeStr = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            logLine.innerHTML = `<span class="text-gray-500 text-[10px] mr-2 font-bold">[${timeStr}]</span> ${message}`;
+
+            logContainer.appendChild(logLine);
+
+            // Auto-scroll to bottom
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Clear logs
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '<div class="text-gray-600 italic">Logs cleared at ' + new Date().toLocaleTimeString() + '</div>';
+        }
+
+        // Stop Scraping logic
+        async function stopScraping() {
+            if (!currentTaskId || !isScraping) return;
+
+            if (!confirm('Are you sure you want to abort the current scraping session? All active threads will be terminated.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/task/${currentTaskId}/stop/`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    addLog('🛑 Termination signal broadcasted. Waiting for threads to exit...', 'warning');
+                    document.getElementById('stopButton').disabled = true;
+                    document.getElementById('stopButton').classList.add('opacity-50');
+                } else {
+                    alert('Error stopping: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error stopping scraping:', error);
+            }
+        }
+
+        // Poll task status
+        async function pollTaskStatus(taskId) {
+            const poll = setInterval(async () => {
+                try {
+                    const response = await fetch(`/task/${taskId}/status/`);
+                    const data = await response.json();
+
+                    // Update UI stats from polling
+                    updateUIStats(data);
+                    document.getElementById('statusText').textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+
+                    // Check if completed or failed
+                    if (data.status === 'completed' || data.status === 'failed') {
+                        clearInterval(poll);
+                        isScraping = false;
+
+                        // Close WebSocket
+                        if (ws) {
+                            ws.close();
+                        }
+
+                        // Re-enable start button
+                        document.getElementById('startButton').disabled = false;
+                        document.getElementById('startButton').innerHTML = '<i class="fas fa-rocket mr-2"></i>Initialize Scraping';
+
+                        // Disable stop button
+                        document.getElementById('stopButton').disabled = true;
+                        document.getElementById('stopButton').classList.add('opacity-50', 'cursor-not-allowed');
+
+                        if (data.status === 'completed') {
+                            if (data.has_result_file) {
+                                document.getElementById('downloadSection').classList.remove('hidden');
+                                document.getElementById('downloadSection').scrollIntoView({ behavior: 'smooth' });
+                            }
+                            addLog('🏁 Operation concluded. Data compilation successful.', 'success');
+                        } else {
+                            addLog('🛑 Operation aborted or failed: ' + (data.error_message || 'User requested stop'), 'error');
+                        }
+                    }
+
+                } catch (error) {
+                    console.error('Error polling status:', error);
+                }
+            }, 2000); // Poll every 2 seconds
+        }
+
+        // Download results
+        function downloadResults() {
+            if (currentTaskId) {
+                window.location.href = `/task/${currentTaskId}/download/`;
+            }
+        }
+    </script>
+</body>
+
+</html>
